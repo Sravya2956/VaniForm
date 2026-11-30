@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaniForm — Forms made simple</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #20243a;
+        }
+
+        header {
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header-content {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #5145cd;
+        }
+
+        select {
+            padding: 10px;
+            border: 1px solid #d5d7e0;
+            border-radius: 9px;
+            background: white;
+            font-size: 15px;
+        }
+
+        main {
+            max-width: 700px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #666b7c;
+            line-height: 1.6;
+        }
+
+        .voice-section {
+            background: white;
+            padding: 28px 20px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 4px 18px #20243a0d;
+            margin-bottom: 30px;
+        }
+
+        .voice-button {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            border: none;
+            background: #5145cd;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+        }
+
+        .voice-button:hover {
+            background: #4035b3;
+        }
+
+        #voiceStatus {
+            margin-top: 15px;
+            color: #5145cd;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #e8e9ef;
+        }
+
+        .form-card h3 {
+            margin-top: 0;
+        }
+
+        .form-card p {
+            color: #686d7c;
+            line-height: 1.5;
+        }
+
+        .form-card button {
+            padding: 11px 17px;
+            border: none;
+            border-radius: 8px;
+            background: #5145cd;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        #selectionMessage {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #eeecff;
+            color: #4035b3;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin: 20px auto;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+
+            .header-content {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="logo">VaniForm</div>
+
+        <select id="language">
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+</header>
+
+<main>
+    <section class="welcome">
+        <h1 id="welcomeTitle">नमस्ते! आप क्या करना चाहते हैं?</h1>
+        <p id="welcomeText">
+            अपनी भाषा में बोलें। हम आपको फॉर्म भरने में मदद करेंगे।
+        </p>
+    </section>
+
+    
+<section class="voice-section">
+    <button class="voice-button" id="voiceButton"
+            aria-label="Voice input">🎙️</button>
+
+    <p id="voiceStatus">बोलने के लिए माइक्रोफोन दबाएं</p>
+
+    <p id="recognizedText" aria-live="polite">
+        Your request will be displayed here
+    </p>
+
+    <button id="stopButton" type="button">
+        Stop speaking
+    </button>
+</section>
+
+<section class="form-card">
+    <h3>Test VaniForm without a microphone</h3>
+    <p>Enter a sample request to test the conversation.</p>
+
+    <input
+        id="testInput"
+        type="text"
+        placeholder="I want to open a bank account"
+        style="width:100%; padding:12px; margin-bottom:12px;"
+    >
+
+    <button id="testButton" type="button">
+        Test request
+    </button>
+</section>
+
+
+    <h2 class="section-title" id="formHeading">
+        या नीचे से एक फॉर्म चुनें
+    </h2>
+
+    <section class="form-card">
+        <h3 id="bankTitle">बैंक खाता आवेदन</h3>
+        <p id="bankDescription">
+            नया बैंक बचत खाता खोलने के लिए।
+        </p>
+        <button onclick="selectForm('bank')" id="bankButton">
+            चुनें
+        </button>
+    </section>
+
+    <section class="form-card">
+        <h3 id="pensionTitle">सरकारी पेंशन आवेदन</h3>
+        <p id="pensionDescription">
+            सरकारी पेंशन योजना के लिए आवेदन करने हेतु।
+        </p>
+        <button onclick="selectForm('pension')" id="pensionButton">
+            चुनें
+        </button>
+    </section>
+
+    <div id="selectionMessage" role="status"></div>
+</main>
+
+<section class="form-card" id="conversationPanel" style="display:none;">
+    <h3 id="conversationTitle">VaniForm Assistant</h3>
+
+    <p id="conversationQuestion"></p>
+
+    <input
+        id="answerInput"
+        type="text"
+        placeholder="अपना जवाब यहां लिखें"
+        style="width:100%; padding:12px; margin-bottom:12px;"
+    >
+
+    <button id="answerButton" type="button">
+        जवाब भेजें
+    </button>
+
+    <button id="reviewButton" type="button">
+        फॉर्म देखें
+    </button>
+
+    <div id="formPreview" style="margin-top:20px;"></div>
+</section>
+
+
+<footer>
+    VaniForm — Technology that understands people.
+</footer>
+
+<script>
+    
+const translations = {
+    hi: {
+        welcome: "नमस्ते! आप क्या करना चाहते हैं?",
+        description: "अपनी भाषा में बोलें। हम आपको फॉर्म भरने में मदद करेंगे।",
+        voice: "बोलने के लिए माइक्रोफोन दबाएं",
+        listening: "सुन रहा हूं...",
+        heard: "आपने कहा: ",
+        micError: "माइक्रोफोन शुरू नहीं किया जा सका।",
+        voiceError: "आवाज़ पहचानने में त्रुटि: ",
+        stopped: "सुनना रुक गया।",
+        heading: "या नीचे से एक फॉर्म चुनें",
+        bank: "बैंक खाता आवेदन",
+        bankDesc: "नया बैंक बचत खाता खोलने के लिए।",
+        pension: "सरकारी पेंशन आवेदन",
+        pensionDesc: "सरकारी पेंशन योजना के लिए आवेदन करने हेतु।",
+        choose: "चुनें",
+        selected: "आपने चुना है: "
+    },
+    te: {
+        welcome: "నమస్కారం! మీరు ఏమి చేయాలనుకుంటున్నారు?",
+        description: "మీ భాషలో మాట్లాడండి. ఫారం నింపడంలో మేము సహాయం చేస్తాము.",
+        voice: "మాట్లాడటానికి మైక్రోఫోన్ నొక్కండి",
+        listening: "వింటున్నాను...",
+        heard: "మీరు చెప్పింది: ",
+        micError: "మైక్రోఫోన్ ప్రారంభించలేకపోయాము.",
+        voiceError: "స్వర గుర్తింపులో లోపం: ",
+        stopped: "వినడం ఆగింది.",
+        heading: "లేదా కింద ఒక ఫారమ్ ఎంచుకోండి",
+        bank: "బ్యాంక్ ఖాతా దరఖాస్తు",
+        bankDesc: "కొత్త సేవింగ్స్ బ్యాంక్ ఖాతా తెరవడానికి.",
+        pension: "ప్రభుత్వ పెన్షన్ దరఖాస్తు",
+        pensionDesc: "ప్రభుత్వ పెన్షన్ పథకం కోసం దరఖాస్తు చేయడానికి.",
+        choose: "ఎంచుకోండి",
+        selected: "మీరు ఎంచుకున్నది: "
+    },
+    en: {
+        welcome: "Hello! What would you like to do?",
+        description: "Speak in your language. We'll help you fill out the form.",
+        voice: "Press the microphone to speak",
+        listening: "Listening...",
+        heard: "You said: ",
+        micError: "Could not start the microphone.",
+        voiceError: "Speech recognition error: ",
+        stopped: "Stopped listening.",
+        heading: "Or choose a form below",
+        bank: "Bank Account Application",
+        bankDesc: "Open a new savings bank account.",
+        pension: "Government Pension Application",
+        pensionDesc: "Apply for a government pension scheme.",
+        choose: "Select",
+        selected: "You selected: "
+    }
+};
+
+const languageSelect = document.getElementById("language");
+
+function getLanguage() {
+    return languageSelect.value;
+}
+
+function updateLanguage() {
+    const t = translations[getLanguage()];
+
+    document.getElementById("welcomeTitle").textContent = t.welcome;
+    document.getElementById("welcomeText").textContent = t.description;
+    document.getElementById("voiceStatus").textContent = t.voice;
+    document.getElementById("formHeading").textContent = t.heading;
+
+    document.getElementById("bankTitle").textContent = t.bank;
+    document.getElementById("bankDescription").textContent = t.bankDesc;
+    document.getElementById("bankButton").textContent = t.choose;
+
+    document.getElementById("pensionTitle").textContent = t.pension;
+    document.getElementById("pensionDescription").textContent = t.pensionDesc;
+    document.getElementById("pensionButton").textContent = t.choose;
+
+    document.getElementById("selectionMessage").style.display = "none";
+}
+
+languageSelect.addEventListener("change", updateLanguage);
+
+
+function speak(text) {
+    if (!window.speechSynthesis) {
+        console.error("Speech synthesis unavailable");
+        return;
+    }
+
+    const languageCodes = {
+        hi: "hi-IN",
+        te: "te-IN",
+        en: "en-IN"
+    };
+
+    const language = getLanguage();
+    const langCode = languageCodes[language] || "hi-IN";
+
+    function speakWithVoice() {
+        const voices = speechSynthesis.getVoices();
+
+        const voice = voices.find(v =>
+            v.lang.toLowerCase() === langCode.toLowerCase()
+        );
+
+        const utterance = new SpeechSynthesisUtterance(text);
+
+        utterance.lang = langCode;
+        utterance.rate = 0.9;
+
+        if (voice) {
+            utterance.voice = voice;
+            console.log("Selected voice:", voice.name);
+        } else {
+            console.warn("No matching voice:", langCode);
+        }
+
+        utterance.onerror = event => {
+            console.error("Speech error:", event.error);
+        };
+
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+
+    if (speechSynthesis.getVoices().length > 0) {
+        speakWithVoice();
+    } else {
+        speechSynthesis.onvoiceschanged = speakWithVoice;
+    }
+}
+
+
+function selectForm(type) {
+    const t = translations[getLanguage()];
+    const formName = type === "bank" ? t.bank : t.pension;
+
+    const message = document.getElementById("selectionMessage");
+    message.textContent = t.selected + formName;
+    message.style.display = "block";
+
+    startConversation(type);
+}
+
+function processRequest(text) {
+    const t = translations[getLanguage()];
+    const request = text.toLowerCase();
+
+    const bankWords = [
+        "bank", "account", "savings", "khata",
+        "bachat", "बैंक", "खाता", "बचत",
+        "బ్యాంక్", "ఖాతా"
+    ];
+
+    const pensionWords = [
+        "pension", "pेंशन", "पेंशन",
+        "వృద్ధాప్య", "పెన్షన్"
+    ];
+
+    const isBank = bankWords.some(word => request.includes(word));
+    const isPension = pensionWords.some(word => request.includes(word));
+
+    const display = document.getElementById("recognizedText");
+    const status = document.getElementById("voiceStatus");
+
+    display.textContent = t.heard + text;
+
+    if (isBank) {
+        startConversation("bank");
+
+        const reply = {
+            hi: "आप बैंक में नया बचत खाता खोलना चाहते हैं, सही है?",
+            te: "మీరు కొత్త సేవింగ్స్ బ్యాంక్ ఖాతా తెరవాలనుకుంటున్నారా?",
+            en: "You want to open a new savings bank account, correct?"
+        }[getLanguage()];
+
+        status.textContent = t.bank;
+        speak(reply);
+
+    } else if (isPension) {
+        startConversation("pension");
+
+        const reply = {
+            hi: "आप सरकारी पेंशन के लिए आवेदन करना चाहते हैं, सही है?",
+            te: "మీరు ప్రభుత్వ పెన్షన్ కోసం దరఖాస్తు చేయాలనుకుంటున్నారా?",
+            en: "You want to apply for a government pension, correct?"
+        }[getLanguage()];
+
+        status.textContent = t.pension;
+        speak(reply);
+
+    } else {
+        status.textContent = "कृपया अपना अनुरोध दोबारा बताएं।";
+
+        const reply = {
+            hi: "माफ़ कीजिए, मैं आपका अनुरोध समझ नहीं पाया। कृपया दोबारा बताएं।",
+            te: "క్షమించండి, మీ అభ్యర్థన అర్థం కాలేదు. దయచేసి మళ్లీ చెప్పండి.",
+            en: "Sorry, I didn't understand. Please try again."
+        }[getLanguage()];
+
+        speak(reply);
+    }
+}
+
+// Browser speech recognition
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const voiceButton = document.getElementById("voiceButton");
+const voiceStatus = document.getElementById("voiceStatus");
+
+let recognition = null;
+
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    voiceButton.addEventListener("click", () => {
+        recognition.lang = {
+            hi: "hi-IN",
+            te: "te-IN",
+            en: "en-IN"
+        }
+        recognition.lang = [getLanguage()];
+
+        voiceStatus.textContent = translations[getLanguage()].listening;
+
+        try {
+            recognition.start();
+            } catch (error) {
+               voiceStatus.textContent = translations[getLanguage()].micError;
+        }
+        });
+
+    recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            window.handleVaniFormInput(transcript);
+    };
+
+    recognition.onerror = (event) => {
+            voiceStatus.textContent =
+                translations[getLanguage()].voiceError +
+                event.error;
+    };
+
+    recognition.onend = () => {
+            voiceStatus.textContent =
+                translations[getLanguage()].stopped;
+    };
+
+} else {
+    voiceButton.addEventListener("click", () => {
+        voiceStatus.textContent =
+            "इस browser में speech recognition उपलब्ध नहीं है। Simulated mode इस्तेमाल करें।";
+    });
+}
+
+// Simulated test mode
+document.getElementById("testButton").addEventListener("click", () => {
+    const input = document.getElementById("testInput");
+    const text = input.value.trim();
+
+    if (!text) {
+        alert("Please enter a sample request first.");
+        return;
+    }
+
+    window.handleVaniFormInput(text);
+});
+
+// Stop spoken response
+document.getElementById("stopButton").addEventListener("click", () => {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    if (recognition) {
+        recognition.stop();
+    }
+
+    voiceStatus.textContent = "रुक गया।";
+});
+
+</script>
+<script src="/static/conversation.js"></script>
+</body>
+</html>
